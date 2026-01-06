@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilotta - Traditional Cypriot Card Game</title>
+    <meta name="description" content="Play Pilotta online! The beloved traditional Cypriot card game now on your phone. Practice vs AI or challenge friends in multiplayer.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d1f0d;
+            --bg-card: #1a3a2a;
+            --bg-card-light: #234332;
+            --accent-orange: #e07830;
+            --accent-gold: #c9a227;
+            --text-light: #f5f5f0;
+            --text-muted: #a8b5a8;
+            --border-gold: #8b7355;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Decorative background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(201, 162, 39, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(224, 120, 48, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(26, 58, 42, 0.5) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Floating card suits decoration */
+        .floating-suits {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .suit {
+            position: absolute;
+            font-size: 4rem;
+            opacity: 0.04;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .suit:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; color: #e74c3c; }
+        .suit:nth-child(2) { top: 30%; right: 10%; animation-delay: -5s; color: var(--text-light); }
+        .suit:nth-child(3) { top: 60%; left: 15%; animation-delay: -10s; color: #e74c3c; }
+        .suit:nth-child(4) { top: 80%; right: 20%; animation-delay: -15s; color: var(--text-light); }
+        .suit:nth-child(5) { top: 45%; left: 80%; animation-delay: -7s; color: #e74c3c; }
+        .suit:nth-child(6) { top: 15%; left: 60%; animation-delay: -12s; color: var(--text-light); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* Header */
+        header {
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, var(--bg-dark) 0%, transparent 100%);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-decoration: none;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-light);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-light) 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-text .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .hero-text p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 500px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-orange);
+            color: var(--text-light);
+        }
+
+        .btn-primary:hover {
+            background: #f08840;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(224, 120, 48, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-light);
+            border: 1px solid var(--border-gold);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-light);
+            border-color: var(--accent-gold);
+        }
+
+        .hero-image {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .phone-mockup {
+            position: relative;
+            width: 280px;
+            height: 570px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 
+                0 50px 100px rgba(0, 0, 0, 0.5),
+                0 0 0 2px #333,
+                inset 0 0 0 2px #2a2a2a;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-card);
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .phone-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #1a1a1a;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .screen-content {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .screen-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .screen-subtitle {
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .screen-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .screen-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .screen-btn-primary {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .screen-btn-secondary {
+            background: var(--bg-card-light);
+            color: var(--text-light);
+        }
+
+        /* Floating cards around phone */
+        .floating-card {
+            position: absolute;
+            width: 60px;
+            height: 84px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: cardFloat 6s ease-in-out infinite;
+        }
+
+        .floating-card.hearts { color: #e74c3c; top: 10%; left: -20%; animation-delay: 0s; transform: rotate(-15deg); }
+        .floating-card.diamonds { color: #e74c3c; bottom: 20%; left: -15%; animation-delay: -1.5s; transform: rotate(10deg); }
+        .floating-card.clubs { color: #2c3e50; top: 20%; right: -20%; animation-delay: -3s; transform: rotate(20deg); }
+        .floating-card.spades { color: #2c3e50; bottom: 10%; right: -15%; animation-delay: -4.5s; transform: rotate(-10deg); }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0) rotate(var(--rotation, 0deg)); }
+            50% { transform: translateY(-15px) rotate(var(--rotation, 0deg)); }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 2rem;
+            background: linear-gradient(to bottom, transparent, rgba(26, 58, 42, 0.3), transparent);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+        }
+
+        .features-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* How to Play Section */
+        .how-to-play {
+            padding: 6rem 2rem;
+        }
+
+        .steps {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .step {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+        }
+
+        /* Languages Section */
+        .languages {
+            padding: 6rem 2rem;
+            background: linear-gradient(to bottom, transparent, rgba(26, 58, 42, 0.3), transparent);
+        }
+
+        .language-flags {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .language-item {
+            text-align: center;
+        }
+
+        .flag {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-name {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(139, 115, 85, 0.2);
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-gold);
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-text p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .cta-buttons {
+                justify-content: center;
+            }
+
+            .hero-image {
+                order: -1;
+            }
+
+            .phone-mockup {
+                width: 240px;
+                height: 490px;
+            }
+
+            .floating-card {
+                display: none;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating card suits background -->
+    <div class="floating-suits">
+        <span class="suit">♥</span>
+        <span class="suit">♠</span>
+        <span class="suit">♦</span>
+        <span class="suit">♣</span>
+        <span class="suit">♥</span>
+        <span class="suit">♠</span>
+    </div>
+
+    <header>
+        <nav>
+            <a href="#" class="logo">Πιλόττα</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-to-play">How to Play</a></li>
+                <li><a href="support.html">Support</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Pilotta</h1>
+                    <p class="subtitle">Traditional Cypriot Card Game</p>
+                    <p>Experience Cyprus's most beloved card game on your mobile device. Master the art of bidding, trump selection, and trick-taking in this classic Mediterranean game.</p>
+                    <div class="cta-buttons">
+                        <a href="#" class="btn btn-primary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                            App Store
+                        </a>
+                        <a href="#how-to-play" class="btn btn-secondary">Learn to Play</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="phone-mockup">
+                        <div class="phone-screen">
+                            <div class="screen-content">
+                                <div class="screen-title">Πιλόττα</div>
+                                <div class="screen-subtitle">Κυπριακό Παιχνίδι Καρτών</div>
+                                <div class="screen-buttons">
+                                    <div class="screen-btn screen-btn-primary">▶ Εξάσκηση vs AI</div>
+                                    <div class="screen-btn screen-btn-secondary">👥 Πολυπαίκτες</div>
+                                    <div class="screen-btn screen-btn-secondary">📖 Πώς να Παίξεις</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="floating-card hearts" style="--rotation: -15deg;">♥<br>A</div>
+                    <div class="floating-card diamonds" style="--rotation: 10deg;">♦<br>K</div>
+                    <div class="floating-card clubs" style="--rotation: 20deg;">♣<br>J</div>
+                    <div class="floating-card spades" style="--rotation: -10deg;">♠<br>9</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features" id="features">
+            <div class="section-header">
+                <h2>Game Features</h2>
+                <p>Everything you need to enjoy the authentic Pilotta experience</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Authentic Rules</h3>
+                    <p>Faithful implementation of traditional Pilotta rules with full bidding system and trump mechanics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>Smart AI</h3>
+                    <p>Practice against intelligent computer opponents to sharpen your skills before challenging real players.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Multiplayer</h3>
+                    <p>Play with friends and family online. Create private games or join public matches. (Coming soon)</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>3 Languages</h3>
+                    <p>Full support for Greek, English, and Russian. Switch languages anytime in settings.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile-First</h3>
+                    <p>Clean, intuitive interface designed specifically for mobile devices. Play anywhere, anytime.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎵</div>
+                    <h3>Immersive Sound</h3>
+                    <p>Relaxing Mediterranean background music and satisfying sound effects enhance your gameplay.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How to Play Section -->
+        <section class="how-to-play" id="how-to-play">
+            <div class="section-header">
+                <h2>How to Play</h2>
+                <p>Learn the basics of Pilotta in just a few steps</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>The Setup</h3>
+                        <p>Pilotta is played with 4 players in 2 teams using a 32-card deck (7 through Ace). You and your partner sit across from each other.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Bidding Phase</h3>
+                        <p>Players take turns bidding points (80-160) or passing. The highest bidder chooses the trump suit and must win at least the points they declared.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Play Tricks</h3>
+                        <p>Players play one card each per trick. You must follow suit if possible. The highest card of the led suit wins, unless a trump is played.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Score Points</h3>
+                        <p>Cards have point values. Jacks and 9s are especially valuable in trump. First team to reach 151 points wins the game!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Languages Section -->
+        <section class="languages">
+            <div class="section-header">
+                <h2>Play in Your Language</h2>
+                <p>Pilotta supports three languages with instant switching</p>
+            </div>
+            <div class="language-flags">
+                <div class="language-item">
+                    <div class="flag">🇬🇷</div>
+                    <div class="language-name">Ελληνικά</div>
+                </div>
+                <div class="language-item">
+                    <div class="flag">🇬🇧</div>
+                    <div class="language-name">English</div>
+                </div>
+                <div class="language-item">
+                    <div class="flag">🇷🇺</div>
+                    <div class="language-name">Русский</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <h2>Ready to Play?</h2>
+            <p>Download Pilotta now and experience the classic Cypriot card game on your mobile device.</p>
+            <a href="#" class="btn btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+                Download on App Store
+            </a>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="support.html">Support</a>
+                <a href="support.html#faq">FAQ</a>
+                <a href="support.html#contact">Contact</a>
+                <a href="support.html#privacy">Privacy Policy</a>
+            </div>
+            <p class="copyright">© 2025 Pilotta. Traditional Cypriot Card Game.</p>
+        </div>
+    </footer>
+</body>
+</html>

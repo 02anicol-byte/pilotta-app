@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Pilotta</title>
+    <meta name="description" content="Get help with Pilotta - the traditional Cypriot card game. FAQ, how to play guides, and contact support.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d1f0d;
+            --bg-card: #1a3a2a;
+            --bg-card-light: #234332;
+            --accent-orange: #e07830;
+            --accent-gold: #c9a227;
+            --text-light: #f5f5f0;
+            --text-muted: #a8b5a8;
+            --border-gold: #8b7355;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(201, 162, 39, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(224, 120, 48, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        .back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Main Content */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem 6rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .page-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-light) 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Section Styles */
+        section {
+            margin-bottom: 4rem;
+        }
+
+        section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.3);
+        }
+
+        /* FAQ Accordion */
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: var(--bg-card-light);
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.open .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 500px;
+        }
+
+        .faq-answer-content {
+            padding: 0 1.5rem 1.25rem;
+            color: var(--text-muted);
+        }
+
+        .faq-answer-content p {
+            margin-bottom: 0.75rem;
+        }
+
+        .faq-answer-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Rules Section */
+        .rules-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .rules-content h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: var(--text-light);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .rules-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .rules-content p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .rules-content ul {
+            color: var(--text-muted);
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .rules-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .card-values-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .card-values-table th,
+        .card-values-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(139, 115, 85, 0.2);
+        }
+
+        .card-values-table th {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .card-values-table td {
+            color: var(--text-muted);
+        }
+
+        /* Contact Section */
+        .contact-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .contact-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .contact-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-card p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-email {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--accent-orange);
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .contact-email:hover {
+            background: #f08840;
+            transform: translateY(-2px);
+        }
+
+        /* Privacy Section */
+        .privacy-content {
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 115, 85, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .privacy-content h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .privacy-content h3:first-child {
+            margin-top: 0;
+        }
+
+        .privacy-content p {
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .last-updated {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(139, 115, 85, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem;
+            border-top: 1px solid rgba(139, 115, 85, 0.2);
+            text-align: center;
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .rules-content,
+            .contact-card,
+            .privacy-content {
+                padding: 1.5rem;
+            }
+
+            .card-values-table th,
+            .card-values-table td {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Πιλόττα</a>
+            <a href="index.html" class="back-link">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Back to Home
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h1>Support</h1>
+            <p>Get help with Pilotta</p>
+        </div>
+
+        <!-- FAQ Section -->
+        <section id="faq">
+            <h2>Frequently Asked Questions</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question">How do I start a game?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>From the main menu, tap "Practice vs AI" to play against computer opponents. This is the best way to learn the game and practice your skills.</p>
+                            <p>Multiplayer mode is coming soon!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">How does bidding work?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>During the bidding phase, players take turns declaring how many points they think their team can win, or they can pass.</p>
+                            <p>Bids start at 80 and increase in increments of 10. The team with the highest bid chooses the trump suit and must score at least the points they declared.</p>
+                            <p>If you don't think your hand is strong enough, tap "Pass" (Πάσο).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">What is trump (Ατού)?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Trump is a special suit chosen by the winning bidder. Trump cards beat all cards of other suits, regardless of their rank.</p>
+                            <p>In Pilotta, the Jack (J) and 9 of the trump suit have the highest values: Jack is worth 20 points and 9 is worth 14 points.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">How do I change the language?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Go to Settings (Ρυθμίσεις) from the main menu. Under "Language" (Γλώσσα), you can choose between Greek (Ελληνικά), English, or Russian (Русский).</p>
+                            <p>The change takes effect immediately - no restart required.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">How do I turn off the sound?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Go to Settings from the main menu. You can toggle sound effects and background music on or off separately.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">How do I win the game?</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>The first team to reach 151 points wins the game. Points are accumulated across multiple rounds.</p>
+                            <p>Each round, your team earns points by winning tricks that contain valuable cards. If you're the declaring team, you must meet your bid to keep your points.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">The app is crashing or not working properly</button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            <p>Try these steps:</p>
+                            <p>1. Close the app completely and reopen it</p>
+                            <p>2. Make sure you have the latest version from the App Store</p>
+                            <p>3. Restart your device</p>
+                            <p>If the problem persists, please contact us at u2771505386@gmail.com with a description of the issue.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How to Play Section -->
+        <section id="rules">
+            <h2>How to Play Pilotta</h2>
+            <div class="rules-content">
+                <h3>Overview</h3>
+                <p>Pilotta is a traditional Cypriot trick-taking card game for 4 players in 2 teams. Partners sit across from each other. The game uses a 32-card deck (7, 8, 9, 10, J, Q, K, A of each suit).</p>
+
+                <h3>Card Values</h3>
+                <table class="card-values-table">
+                    <thead>
+                        <tr>
+                            <th>Card</th>
+                            <th>Trump Value</th>
+                            <th>Non-Trump Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Jack (J)</td><td>20</td><td>2</td></tr>
+                        <tr><td>9</td><td>14</td><td>0</td></tr>
+                        <tr><td>Ace (A)</td><td>11</td><td>11</td></tr>
+                        <tr><td>10</td><td>10</td><td>10</td></tr>
+                        <tr><td>King (K)</td><td>4</td><td>4</td></tr>
+                        <tr><td>Queen (Q)</td><td>3</td><td>3</td></tr>
+                        <tr><td>8</td><td>0</td><td>0</td></tr>
+                        <tr><td>7</td><td>0</td><td>0</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Bidding Phase</h3>
+                <p>Players bid points (80-160) or pass. The highest bidder's team must score at least their bid. The winning bidder chooses the trump suit.</p>
+
+                <h3>Playing Tricks</h3>
+                <ul>
+                    <li>The winning bidder leads the first trick</li>
+                    <li>You must follow suit if you can</li>
+                    <li>If you can't follow suit, you may play a trump or any card</li>
+                    <li>The highest card of the led suit wins, unless a trump is played</li>
+                    <li>The trick winner leads the next trick</li>
+                </ul>
+
+                <h3>Scoring</h3>
+                <p>After all 8 tricks are played, teams count their points. If the declaring team meets their bid, they keep their points. If not, they lose the bid amount and the opponents score their points plus the bid.</p>
+                <p>The last trick bonus: +10 points to whoever wins the last trick.</p>
+
+                <h3>Winning</h3>
+                <p>First team to reach 151 points wins!</p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact">
+            <h2>Contact Us</h2>
+            <div class="contact-card">
+                <div class="contact-icon">✉️</div>
+                <h3>Need Help?</h3>
+                <p>Have questions, feedback, or found a bug? We'd love to hear from you.</p>
+                <a href="mailto:u2771505386@gmail.com" class="contact-email">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    u2771505386@gmail.com
+                </a>
+            </div>
+        </section>
+
+        <!-- Privacy Section -->
+        <section id="privacy">
+            <h2>Privacy Policy</h2>
+            <div class="privacy-content">
+                <h3>Information We Collect</h3>
+                <p>Pilotta is designed with your privacy in mind. We collect minimal data necessary to provide you with a great gaming experience.</p>
+                <p>When you play against AI, no personal data is collected or transmitted. Your game preferences (language, sound settings) are stored locally on your device.</p>
+
+                <h3>Multiplayer Features</h3>
+                <p>When multiplayer features are available, we may collect basic gameplay data to enable online play and matchmaking. This may include game scores and match history.</p>
+
+                <h3>Analytics</h3>
+                <p>We may use anonymous analytics to understand how players use the app and to improve the game experience. This data cannot be used to identify individual users.</p>
+
+                <h3>Third-Party Services</h3>
+                <p>The app may use Apple's Game Center for achievements and leaderboards. Please refer to Apple's privacy policy for information about how they handle your data.</p>
+
+                <h3>Data Security</h3>
+                <p>We take reasonable measures to protect any information collected. However, no method of transmission over the internet is 100% secure.</p>
+
+                <h3>Children's Privacy</h3>
+                <p>Pilotta is a card game suitable for all ages. We do not knowingly collect personal information from children under 13.</p>
+
+                <h3>Contact</h3>
+                <p>If you have questions about this privacy policy, please contact us at u2771505386@gmail.com.</p>
+
+                <p class="last-updated">Last updated: January 2025</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p class="copyright">© 2025 Pilotta. Traditional Cypriot Card Game.</p>
+    </footer>
+
+    <script>
+        // FAQ Accordion
+        document.querySelectorAll('.faq-question').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                const isOpen = item.classList.contains('open');
+                
+                // Close all items
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                
+                // Open clicked item if it wasn't open
+                if (!isOpen) {
+                    item.classList.add('open');
+                }
+            });
+        });
+
+        // Open FAQ from URL hash
+        if (window.location.hash) {
+            const target = document.querySelector(window.location.hash);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
